@@ -1,0 +1,90 @@
+
+services:
+
+  # 1. PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: netbox-db
+    restart: unless-stopped
+    networks:
+      - db-net
+    volumes:
+      - netbox-db-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netbox -d netbox"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # 2. Redis Cache and Background Jobs
+  redis:
+    image: redis:7-alpine
+    container_name: netbox-redis
+    restart: unless-stopped
+    networks:
+      - db-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # 3. NetBox Network Documentation
+  netbox:
+    image: netboxcommunity/netbox:v3.5
+    container_name: netbox-app
+    restart: unless-stopped
+    ports:
+      - "8000:8080"
+    networks:
+      - lab-net
+      - db-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - netbox-media-data:/opt/netbox/netbox/media
+    environment:
+      DB_HOST: postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_CACHE_HOST: redis
+      SECRET_KEY: ${SECRET_KEY}
+      ALLOWED_HOSTS: "*"
+
+  # 4. Grafana Monitoring
+  grafana:
+    image: grafana/grafana:latest
+    container_name: network-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    networks:
+      - lab-net
+    volumes:
+      - grafana-storage:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+
+# Docker Networks
+networks:
+  lab-net:
+    driver: bridge
+
+  db-net:
+    driver: bridge
+    internal: true
+
+# Persistent Storage
+volumes:
+  netbox-db-data:
+  netbox-media-data:
+  grafana-storage:
