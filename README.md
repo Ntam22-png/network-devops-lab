@@ -156,3 +156,22 @@ python netbox_addressing.py
 BTech in Computer Networking
 
 GitHub: https://github.com/Ntam22-png
+
+
+
+## Project Screenshots
+
+### NetBox Dashboard
+![NetBox Dashboard](screenshots/netbox-dashboard.png)
+
+### Network Device Inventory
+![Device Inventory](screenshots/netbox-device-inventory.png)
+
+### Device Details
+![Device Details](screenshots/netbox-device-details.png)
+
+### Network Interfaces
+![Network Interfaces](screenshots/netbox-network-interfaces.png)
+
+### IP Address Management
+![IP Address Management](screenshots/netbox-ip-addressing.png)
